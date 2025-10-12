@@ -1,5 +1,5 @@
 import streamlit as st
-from ui.comon import initiate,load_ui_sidebar_menu ,show_db_map,show_db_view,get_enum_values, load_ui_viewMode, load_print_json_section,load_ui_dashboard_counters
+from ui.comon import initiate, load_ui_footer,load_ui_sidebar_menu ,get_enum_values, load_print_json_section,load_ui_dashboard_counters
 from ui.org import load_ui_organisation_form, load_ui_organisation_table
 from ui.person import load_ui_person_form,load_ui_person_table
 from ui.duty import load_ui_duty_form,load_ui_duty_table
@@ -64,7 +64,9 @@ def main():
 
     elif st.session_state.page == "Generera data":
         load_ui_gendata(db)
-
+    
+    st.session_state["app_version"] = "v1.1.0"
+    load_ui_footer()
 
 if __name__ == "__main__":
     main()

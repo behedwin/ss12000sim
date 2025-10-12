@@ -95,6 +95,31 @@ def initiate():
     db = st.session_state.db
     return db
 
+def load_ui_footer(version=None):
+    
+    if version is None:
+        version = st.session_state.get("app_version", "v0.1.0")
+    footer_html = f"""
+    <style>
+    .app-footer {{
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      background: rgba(30,30,30,0.95);
+      color: #ddd;
+      text-align: center;
+      padding: 6px 0;
+      font-size: 12px;
+      z-index: 9999;
+    }}
+    /* gör så att Streamlits default padding inte döljer innehållet */
+    main > div.app-container {{ padding-bottom: 36px !important; }}
+    </style>
+    <div class="app-footer">SS12000-Sim-Experiment — {version}</div>
+    """
+    st.markdown(footer_html, unsafe_allow_html=True)
+
 def load_ui_sidebar_menu():
     # --- Sidebar meny ---
     with st.sidebar:
