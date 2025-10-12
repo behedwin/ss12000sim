@@ -19,12 +19,6 @@ def random_birthdate(start_year, end_year):
     random_days = random.randint(0, delta.days)
     return (start + timedelta(days=random_days)).isoformat()
 
-def write_csv(filename,header,rows):
-    with open(filename,"w",newline="",encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(header)
-        writer.writerows(rows)
-
 def load_generated_data_to_db(db,
     organisations, persons, duties, enrolments, groups, groupmemberships,
     syllabus, activities, dutyassignments, groupassignments, assignmentroles
@@ -172,23 +166,6 @@ def load_generated_data_to_db(db,
             "EndDate": end
         }   
 
-def print_to_csv(organisations, persons, duties, enrolments, groups, groupmemberships, syllabus, activities, dutyassignments, groupassignments, assignmentroles):
-    # ---------------------
-    # Export
-    # ---------------------
-    write_csv("organisations.csv",["OrganisationId","DisplayName","SchoolTypes","StartDate","EndDate","SchoolUnitCode","ShortName"],organisations)
-    write_csv("persons.csv",["PersonId","GivenName","FamilyName","MiddleName","CivicNo","BirthDate","Sex",
-                            "StudentEmail","StaffEmail","PersonalEmail","StudentEduPersonPrincipalName","StaffEduPersonPrincipalName"],persons)
-    write_csv("duties.csv",["DutyId","PersonId","OrganisationId","StartDate","EndDate","DutyRole","Signature"],duties)
-    write_csv("enrolments.csv",["EnrolmentId","OrganisationId","PersonId","SchoolType","StartDate","EndDate","SchoolYear"],enrolments)
-    write_csv("groups.csv",["GroupId","OrganisationId","DisplayName","GroupType","SchoolType","StartDate","EndDate"],groups)
-    write_csv("groupmemberships.csv",["GroupMembershipId","PersonId","GroupId","StartDate","EndDate"],groupmemberships)
-    write_csv("syllabus.csv",["SyllabusId","DisplayName","SyllabusSchoolType","SyllabusSubjectName","SyllabusSubjectDesignation","SyllabusCourseCode","SyllabusCourseName","StartDate","EndDate"],syllabus)
-    write_csv("activities.csv",["ActivityId","DisplayName","ActivityType","OrganisationId","SyllabusId","SyllabusSchoolType","SyllabusSubjectName","StartDate","EndDate","SyllabusSubjectDesignation","SyllabusCourseCode","SyllabusCourseName"],activities)
-    write_csv("dutyassignments.csv",["DutyAssignmentId","DutyId","ActivityId","StartDate","EndDate"],dutyassignments)
-    write_csv("groupassignments.csv",["GroupAssignmentId","GroupId","ActivityId","StartDate","EndDate"],groupassignments)
-    write_csv("assignmentroles.csv",["AssignmentRoleId","DutyId","GroupId","AssignmentRole","StartDate","EndDate"],assignmentroles)
-
 first_names_female = [
     "Anna", "Carina", "Eva", "Maria", "Sara", "Lina", "Maja", "Karin", "Nina", "Elin",
     "Ida", "Johanna", "Lovisa", "Frida", "Camilla", "Malin", "Ulrika", "Helena", "Agnes", "Emelie",
@@ -260,7 +237,6 @@ school_names = [
 ]
 
 def generate_demo_data(num_orgs, num_persons_per_org, num_enrolments_per_org, num_duties_per_org, num_classes_per_org, num_teaching_groups_per_org, students_per_group, teachers_per_group):
-
 
     # ---------------------
     # Initiera listor

@@ -3,9 +3,6 @@ from graphviz import Digraph
 import pandas as pd
 from streamlit_option_menu import option_menu
 
-def load_ui_viewMode():
-    view_mode = st.radio("Välj vy:", ["Redigera / Exempeldata", "Visa DB", "Visa DB-struktur"])
-    return view_mode
 
 def load_print_json_section(db):
     
@@ -82,106 +79,6 @@ def get_enum_values():
                              "Elevhälsopersonal","Pedagogisk ledare","Schemaläggare","Lärarassistent","Administrativ personal"],
         "activity_types": ["Undervisning","Elevaktivitet","Provaktivitet","Läraraktivitet","Övrigt"]
     }
-
-def show_db_map():
-    st.subheader("SS12000 Databasstruktur")
-
-    dot = Digraph(comment='SS12000 Database', format='png')
-    dot.attr(rankdir='LR', bgcolor='#222222', fontcolor='white')
-    dot.attr('node', shape='record', style='filled', fillcolor='#1f78b4', fontcolor='white', fontsize='12')
-    dot.attr('edge', color='white', fontsize='10')
-
-    # Definiera tabeller med kolumner
-    dot.node('Organisations', '{Organisations|OrganisationId\\lDisplayName\\lSchoolTypes\\lSchoolUnitCode\\l}')
-    dot.node('Persons', '{Persons|PersonId\\lGivenName\\lFamilyName\\lSex\\l}')
-    dot.node('Enrolments', '{Enrolments|EnrolmentId\\lOrganisationId\\lPersonId\\lSchoolYear\\l}')
-    dot.node('Duties', '{Duties|DutyId\\lPersonId\\lOrganisationId\\lDutyRole\\l}')
-    dot.node('AssignmentRoles', '{AssignmentRoles|AssignmentRoleId\\lDutyId\\lGroupId\\lAssignmentRole\\l}')
-    dot.node('Groups', '{Groups|GroupId\\lDisplayName\\lGroupType\\lSchoolType\\l}')
-    dot.node('GroupMemberships', '{GroupMemberships|GroupMembershipId\\lPersonId\\lGroupId\\l}')
-    dot.node('Activities', '{Activities|ActivityId\\lDisplayName\\lActivityType\\lOrganisationId\\l}')
-    dot.node('DutyAssignments', '{DutyAssignments|DutyAssignmentId\\lDutyId\\lActivityId\\l}')
-    dot.node('GroupAssignments', '{GroupAssignments|GroupAssignmentId\\lGroupId\\lActivityId\\l}')
-
-    # Relationspilar
-    dot.edge('Organisations', 'Enrolments', label='OrganisationId')
-    dot.edge('Persons', 'Enrolments', label='PersonId')
-
-    dot.edge('Organisations', 'Duties', label='OrganisationId')
-    dot.edge('Persons', 'Duties', label='PersonId')
-
-    dot.edge('Duties', 'AssignmentRoles', label='DutyId')
-    dot.edge('Groups', 'AssignmentRoles', label='GroupId')
-
-    dot.edge('Activities', 'DutyAssignments', label='ActivityId')
-    dot.edge('Duties', 'DutyAssignments', label='DutyId')
-
-    dot.edge('Groups', 'GroupMemberships', label='GroupId')
-    dot.edge('Persons', 'GroupMemberships', label='PersonId')
-
-    dot.edge('Groups', 'GroupAssignments', label='GroupId')
-    dot.edge('Activities', 'GroupAssignments', label='ActivityId')
-
-    # Rendera i Streamlit
-    st.graphviz_chart(dot)
-
-def show_db_view(db):
-    st.subheader("SS12000 Datavy")
-
-    tabs = st.tabs(["Organisationer","Personer","Enrolments","Duties","Groups","Activities","Kopplingar"])
-
-    with tabs[0]:  # Organisationer
-        st.write("Lista över alla skolor/organisationer med ID, namn, typ och start/slutdatum.")
-        df = pd.DataFrame(db["organisations"].values())
-        st.dataframe(df)
-
-    with tabs[1]:  # Personer
-        st.write("Alla personer i systemet – elever och personal med namn, personnummer, e-post etc.")
-        df = pd.DataFrame(db["persons"].values())
-        st.dataframe(df)
-
-    with tabs[2]:  # Enrolments
-        st.write("Elevplaceringar i organisationer, med skolår och start-/slutdatum.")
-        df = pd.DataFrame(db["enrolments"].values())
-        st.dataframe(df)
-
-    with tabs[3]:  # Duties
-        st.write("Personalens uppdrag/roller på organisationer, t.ex. Lärare eller Rektor.")
-        df = pd.DataFrame(db["duties"].values())
-        st.dataframe(df)
-
-    with tabs[4]:  # Groups
-        st.write("Organisationens grupper, t.ex. klasser, mentorgrupper eller undervisningsgrupper.")
-        df = pd.DataFrame(db["groups"].values())
-        st.dataframe(df)
-
-    with tabs[5]:  # Activities
-        st.write("Aktiviteter som undervisning eller andra uppdrag kopplade till grupper och lärare.")
-        df = pd.DataFrame(db["activities"].values())
-        st.dataframe(df)
-
-    with tabs[6]:  # Kopplingar
-        st.write("Kopplingar mellan personer, grupper och aktiviteter:")
-        
-        st.subheader("GroupMemberships")
-        st.write("Elevmedlemskap i grupper (klass/undervisning).")
-        df = pd.DataFrame(db["groupmemberships"].values())
-        st.dataframe(df)
-
-        st.subheader("AssignmentRoles")
-        st.write("Personalroller i organisatoriska grupper, t.ex.klass, mentorsgrupp.")
-        df = pd.DataFrame(db["assignmentroles"].values())
-        st.dataframe(df)
-
-        st.subheader("DutyAssignments")
-        st.write("Koppling mellan personal och aktiviteter de ansvarar för i aktivitetsgrupper (t.ex. undervisning).")
-        df = pd.DataFrame(db["dutyassignments"].values())
-        st.dataframe(df)
-
-        st.subheader("GroupAssignments")
-        st.write("Koppling mellan grupper och aktiviteter.")
-        df = pd.DataFrame(db["groupassignments"].values())
-        st.dataframe(df)
 
 def initiate():
     st.set_page_config(layout="wide") 
