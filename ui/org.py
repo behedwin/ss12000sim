@@ -1,5 +1,5 @@
 import streamlit as st
-from util import gen_id
+from util import gen_id, filter_dataframe_contains
 import pandas as pd
 
 def load_ui_organisation_form(db, school_types):
@@ -30,6 +30,5 @@ def load_ui_organisation_table(db):
         df = pd.DataFrame(db["organisations"].values())
         search = st.text_input("Sök organisation")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]        
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)

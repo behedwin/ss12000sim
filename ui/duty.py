@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-from util import gen_id
+from util import gen_id, filter_dataframe_contains
 from datetime import date
 
 def load_ui_duty_form(db, duty_roles):
@@ -42,6 +42,5 @@ def load_ui_duty_table(db):
 
         search = st.text_input("Sök anställning (personal)")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)

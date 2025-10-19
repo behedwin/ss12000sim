@@ -294,7 +294,7 @@ def generate_demo_data(num_orgs, num_persons_per_org, num_enrolments_per_org, nu
             duties.append([did, sid, org_id, today(), "", "Lärare", "auto-sign"])
             
         # --- Syllabus ---
-        syllabus = []
+        # Do not reset the global syllabus list inside the org loop; append instead
         for name, code, subj in syllabus_list:
             s_id = gen_id()
             syllabus.append([s_id, name, "GR", subj, code, "", "", today(), ""])

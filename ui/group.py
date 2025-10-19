@@ -1,6 +1,7 @@
 import streamlit as st
 from util import gen_id
 from util import today
+from util import filter_dataframe_contains
 import pandas as pd
 
 def load_ui_groupManagement_form(db, group_types, school_types,activity_types):
@@ -14,6 +15,11 @@ def load_ui_groupManagement_form(db, group_types, school_types,activity_types):
     # Groups
     # ----------------------------
     org_list = list(db["organisations"].keys())
+
+    # Precompute selectable persons for later use in both sections
+    students = [e["PersonId"] for e in db["enrolments"].values()]
+    staff = [d["PersonId"] for d in db["duties"].values()]
+    selectable_persons = list(dict.fromkeys(students + staff))
 
     st.subheader("Groups")
     with st.expander("Skapa grupp"):
@@ -117,9 +123,7 @@ def load_ui_groupManagement_form(db, group_types, school_types,activity_types):
                     key="sel_class_group"
                 )
 
-                students = [e["PersonId"] for e in db["enrolments"].values()]
-                staff = [d["PersonId"] for d in db["duties"].values()]
-                selectable_persons = list(dict.fromkeys(students + staff))
+                # persons are precomputed above
 
                 sel_person = st.selectbox(
                     "Välj person",
@@ -251,8 +255,10 @@ def load_ui_groupManagement_form(db, group_types, school_types,activity_types):
                         duty_id = next((d["DutyId"] for d in db["duties"].values()
                                         if d["PersonId"] == sel_person and d["OrganisationId"] == db["groups"][sel_group]["OrganisationId"]), None)
                         if duty_id:
+                            # Match activity by group DisplayName and OrganisationId for the selected group
                             act_id = next((a["ActivityId"] for a in db["activities"].values()
-                                        if a["SyllabusSubjectName"] == db["groups"][sel_group]["DisplayName"]), None)
+                                        if a.get("DisplayName") == db["groups"][sel_group]["DisplayName"]
+                                        and a.get("OrganisationId") == db["groups"][sel_group]["OrganisationId"]), None)
                             if act_id:
                                 da_exists = any(
                                     da for da in db["dutyassignments"].values()
@@ -277,8 +283,7 @@ def load_ui_groupManagment_table(db):
             df["OrganisationName"] = df["OrganisationId"].map(lambda oid: db["organisations"][oid]["DisplayName"] if oid in db["organisations"] else "")
         search = st.text_input("Sök grupp",key="searchgroups")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)
     with st.expander("Visa aktiviteter"):
         st.write("Lista över aktiviteter")
@@ -287,8 +292,7 @@ def load_ui_groupManagment_table(db):
             df["OrganisationName"] = df["OrganisationId"].map(lambda oid: db["organisations"][oid]["DisplayName"] if oid in db["organisations"] else "")
         search = st.text_input("Sök aktivitet",key="searchactivities")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)
     with st.expander("Visa grupps koppling till aktivitet"):
         st.write("Lista över gruppers koppling till aktiviteter")
@@ -299,8 +303,7 @@ def load_ui_groupManagment_table(db):
             df["ActivityName"] = df["ActivityId"].map(lambda aid: db["activities"][aid]["DisplayName"] if aid in db["activities"] else "")
         search = st.text_input("Sök groupassignments (grupp och aktivitets koppling)",key="groupassignments")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)
     with st.expander("Visa elevers gruppkopplingar"):
         st.write("Lista över elever i grupper")
@@ -311,8 +314,7 @@ def load_ui_groupManagment_table(db):
             df["GroupName"] = df["GroupId"].map(lambda gid: db["groups"][gid]["DisplayName"] if gid in db["groups"] else "")
         search = st.text_input("Sök gruppmedlemskap (elever)",key="groupmemberships")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)
     with st.expander("Visa personals koppling i organisatoriska grupper"):
         st.write("Lista över personal i organisationsgrupper")
@@ -326,8 +328,7 @@ def load_ui_groupManagment_table(db):
             )
         search = st.text_input("Sök assignmentroles (personal i org-grupp)",key="searchassignmentroles")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)
     with st.expander("Visa personals koppling i aktivitetsgrupper"):
         st.write("Lista över personal i aktivitetsgrupper")
@@ -341,8 +342,7 @@ def load_ui_groupManagment_table(db):
             df["ActivityName"] = df["ActivityId"].map(lambda aid: db["activities"][aid]["DisplayName"] if aid in db["activities"] else "")
         search = st.text_input("Sök dutyassignments (personal i aktivitetsgrupp)",key="searchdutyassignments")
         if search:
-            mask = df.apply(lambda row: search.lower() in row.astype(str).str.lower().to_string(), axis=1)
-            df = df[mask]
+            df = filter_dataframe_contains(df, search)
         st.dataframe(df)
 
 
