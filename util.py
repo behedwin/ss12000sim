@@ -19,3 +19,20 @@ def export_csv(data_dict):
     return dfs
 
 
+def filter_dataframe_contains(df: pd.DataFrame, query: str) -> pd.DataFrame:
+    """Case-insensitive substring filter across all columns.
+
+    More efficient than row.to_string() on each row and scales better.
+    """
+    if not query:
+        return df
+    lower_query = str(query).lower()
+    if df.empty:
+        return df
+    matches_per_column = df.apply(
+        lambda col: col.astype(str).str.lower().str.contains(lower_query, na=False),
+        axis=0,
+    )
+    return df[matches_per_column.any(axis=1)]
+
+
